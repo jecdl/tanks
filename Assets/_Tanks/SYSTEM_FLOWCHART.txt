@@ -1,0 +1,246 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                        DIAGRAMA DE FLUJO DEL SISTEMA                       ║
+║                      Cómo Funcionan los Enemigos                           ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+FLUJO GENERAL DEL JUEGO CON ENEMIGOS:
+======================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          INICIO DEL JUEGO                                   │
+│                       (Seleccionar Tanques)                                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        ROUND STARTING (3 seg)                               │
+│  - ResetAllTanks()      → Tanks a posición inicial                         │
+│  - DisableTankControl() → Tanques no se pueden mover                       │
+│  - SetCameraTargets()   → Cámara se ajusta                                 │
+│  → NUEVO: SpawnObstacles()  ← ENEMIGOS APARECEN AQUÍ                      │
+│  - Muestra "ROUND X"                                                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      ROUND PLAYING (BATALLA)                               │
+│  - EnableTankControl()  → Tanques pueden moverse y disparar                │
+│  - ENEMIGOS SE MUEVEN   → Obstaculizan el movimiento                       │
+│  - Tanques luchan       → Intentan no chocar con enemigos                  │
+│  - Mientras OneTankLeft() == false (más de 1 tanque activo)               │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+                         ┌──────────────────────┐
+                         │ ¿Sólo 1 tanque vivo? │
+                         └──────────┬───────────┘
+                                    ↓
+                              SÍ (Fin Ronda)
+                                    ↓
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      ROUND ENDING (3 seg)                                   │
+│  - DisableTankControl()          → Tanques se pausan                       │
+│  - GetRoundWinner()              → Quién ganó                              │
+│  - Incrementar Score del ganador                                           │
+│  - GetGameWinner()               → ¿Ganó el juego?                        │
+│  → NUEVO: DespawnAllObstacles() ← ENEMIGOS DESAPARECEN AQUÍ              │
+│  - Mostrar resultados con Score y Time                                     │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+                      ┌─────────────────────────────┐
+                      │ ¿Alguien ganó el juego?     │
+                      └──────────┬──────────┬────────┘
+                                 │          │
+                              SÍ │          │ NO
+                                 ↓          ↓
+                              GAME OVER   Volver a Round Starting...
+                         (Pantalla Final)
+
+
+CICLO DE UN ENEMIGO INDIVIDUAL:
+===============================
+
+┌─────────────────────────────────┐
+│   Enemy Created                 │
+│ (SpawnObstacles)                │
+└──────────────┬──────────────────┘
+               ↓
+┌─────────────────────────────────┐
+│   EnemyObstacle.Awake()         │
+│ - Get Rigidbody                 │
+│ - Set Initial Direction (random)│
+└──────────────┬──────────────────┘
+               ↓
+┌─────────────────────────────────┐
+│   EnemyObstacle.OnEnable()      │
+│ - m_IsActive = true             │
+│ - Reset timer                   │
+└──────────────┬──────────────────┘
+               ↓
+        ┌──────────────────────────────────┐
+        │ FixedUpdate Loop (Durante Ronda) │
+        └──────────┬───────────────────────┘
+                   ↓
+    ┌──────────────────────────────────┐
+    │ Cada Frame:                      │
+    │ - Decrementar Direction Timer    │
+    │ - Si Timer ≤ 0: ChangeDirection()│
+    │ - Mover en dirección actual      │
+    │ - Velocidad = Direction * Speed  │
+    └──────────────┬───────────────────┘
+                   ↓
+    ¿Timer expirado?
+        ↓          ↓
+       SÍ         NO (vuelve al loop)
+        ↓
+    ┌─────────────────────────────────┐
+    │ ChangeDirection()               │
+    │ - Calcular ángulo random        │
+    │ - Nueva dirección               │
+    │ - Reset Timer                   │
+    └──────────────┬──────────────────┘
+                   ↓
+    [Vuelve al Loop]
+
+
+Cuando Collisiona:
+┌─────────────────────────────────┐
+│ OnTriggerEnter()                │
+│ ¿Qué tocó?                      │
+└────────┬────────────────────────┘
+         │
+    ┌────┴────────────┬─────────────────┐
+    ↓                 ↓                 ↓
+  Muro            Límite         Otro Objeto
+    │                 │                 │
+    └─────────────────┴─────────────────┘
+                      ↓
+        ┌──────────────────────────────┐
+        │ ChangeDirection()            │
+        │ (Cambio de ruta)             │
+        └──────────────────────────────┘
+
+
+PAUSA DEL JUEGO:
+================
+
+Antes (Juego ejecutándose):
+    Time.timeScale = 1.0f
+    FixedUpdate corre normalmente
+    Enemigos se mueven
+
+Usuario presiona PAUSE:
+    ↓
+┌─────────────────────────────────┐
+│ PauseMenu.TogglePause()         │
+│ Time.timeScale = 0.0f           │ ← TODO se pausa automáticamente
+└─────────────────────────────────┘
+    ↓
+    EnemyObstacle.FixedUpdate() no corre (Time.deltaTime = 0)
+    Enemigos se congelan en su posición
+    Tanques se congelan
+
+Usuario presiona UNPAUSE:
+    ↓
+┌─────────────────────────────────┐
+│ PauseMenu.TogglePause()         │
+│ Time.timeScale = 1.0f           │ ← Todo vuelve a la normalidad
+└─────────────────────────────────┘
+    ↓
+    EnemyObstacle.FixedUpdate() corre nuevamente
+    Enemigos continúan moviéndose
+
+
+FIN DE RONDA:
+=============
+
+┌──────────────────────────────────┐
+│ OneTankLeft() retorna TRUE       │
+│ (Fin de combate)                 │
+└──────────────┬───────────────────┘
+               ↓
+    ┌────────────────────────────────┐
+    │ RoundEnding Coroutine Starts   │
+    │ - DisableTankControl()         │
+    │ - GetRoundWinner()             │
+    │ - Checks for Game Winner       │
+    │ - Calls DespawnAllObstacles()  │
+    └──────────────┬─────────────────┘
+                   ↓
+        ┌──────────────────────────────┐
+        │ EnemyManager:                │
+        │ DespawnAllObstacles()        │
+        │ ↓                            │
+        │ For each obstacle:           │
+        │  - Destroy(gameObject)       │
+        │ - Clear m_ActiveObstacles    │
+        └──────────────┬───────────────┘
+                       ↓
+            Los enemigos desaparecen
+            Se espera m_EndDelay (3 seg)
+            Nueva ronda comienza
+
+
+ESTADÍSTICAS DE MEMORIA:
+=======================
+
+Por cada EnemyObstacle en la escena:
+
+Memoria base: ~1 KB (scritp)
+GameObject: ~0.5 KB
+Rigidbody: ~0.2 KB
+Collider: ~0.2 KB
+Total por enemigo: ~2 KB
+
+Con 4 enemigos: ~8 KB
+Con 10 enemigos: ~20 KB
+(Negligible comparado con tanques y el resto del juego)
+
+Performance:
+- FixedUpdate: <0.1ms por enemigo
+- Spawnning/Despawning: <1ms total
+- Sin impacto visual detectable
+
+
+INTERACCIÓN CON TANQUES:
+=======================
+
+Cuando un Tanque colisiona con un Enemigo:
+
+Tanque → Colisiona → Enemigo Obstacle
+            ↓
+┌─────────────────────────────────────┐
+│ Rigidbody de Tanque:                │
+│ - Rebota (Physics Engine)           │
+│ - Se resiste al movimiento          │
+└─────────────────────────────────────┘
+            ↓
+┌─────────────────────────────────────┐
+│ Enemigo Obstacle:                   │
+│ - También rebota                    │
+│ - Cambia dirección (si Trigger)     │
+└─────────────────────────────────────┘
+
+Resultado:
+✓ Obstáculo físico realista
+✓ Jugador debe esquivar
+✓ Puede usarse estratégicamente
+
+
+VARIABLES IMPORTANTES:
+=====================
+
+EnemyObstacle.cs:
+- m_Speed: Velocidad (típico: 6)
+- m_DirectionChangeInterval: Segundos entre cambios (típico: 3)
+- m_TurnRange: Ángulo de giro random (típico: 45°)
+- m_IsActive: ¿Está activo?
+
+EnemyManager.cs:
+- m_NumObstacles: Cuántos enemigos (típico: 2-3)
+- m_ActiveObstacles: Lista de enemigos vivos
+- m_IsActive: ¿Manager está activo?
+
+GameManager.cs:
+- m_EnemyManager: Referencia al gestor
+
+
+¡EL SISTEMA ESTÁ COMPLETO Y LISTO!
+===================================

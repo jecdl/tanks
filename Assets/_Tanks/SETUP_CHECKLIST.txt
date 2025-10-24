@@ -1,0 +1,292 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                    CHECKLIST DE CONFIGURACIÓN                              ║
+║                Sistema de Enemigos Obstáculos                              ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+FASE 1: CREAR EL PREFAB DEL OBSTÁCULO
+=====================================
+
+□ Carpeta creada: Assets/_Tanks/Prefabs/Enemies/
+  ✓ Si no existe, créala
+
+□ GameObject "EnemyObstacle" creado
+  ✓ Create Empty o 3D Object → Cube
+
+□ Rigidbody añadido
+  ✓ Add Component → Physics → Rigidbody
+  ✓ Body Type: Dynamic
+  ✓ Mass: 1 (default está bien)
+  ✓ Constraints → Freeze Rotation: X ✓ Y ✓ Z ✓
+  ✓ Gravity: OFF (desactivado)
+  ✓ Is Kinematic: OFF (aunque puedes activar si necesitas)
+
+□ Collider configurado
+  ✓ Add Component → Physics → Box Collider (o Sphere)
+  ✓ Size: 1x1x1 (o 2x2x2 si lo quieres más grande)
+  ✓ Is Trigger: ON ✓ (IMPORTANTE)
+  ✓ Material: Puede ser default o crear uno nuevo
+
+□ Script EnemyObstacle agregado
+  ✓ Add Component → Scripts → Enemy → EnemyObstacle
+  ✓ Aparecen los campos en el Inspector:
+    - Speed: 6
+    - Direction Change Interval: 3
+    - Turn Range: 45
+    - Collision Radius: 2
+    - Obstacle Layer: Default
+
+□ Modelo visual agregado (opcional pero recomendado)
+  ✓ Create Child → Cube (para visual)
+  ✓ Ajusta scale si es necesario (0.9x0.9x0.9 para no sobrepasar)
+  ✓ Cambia material/color a diferente de los tanques (naranja, azul, etc)
+
+□ Prefab guardado
+  ✓ Drag GameObject al folder Assets/_Tanks/Prefabs/Enemies/
+  ✓ Aparece el prefab en la carpeta
+  ✓ Delete la instancia de la escena (el GameObject original)
+
+
+FASE 2: CREAR ENEMYMANAGER EN LA ESCENA
+=======================================
+
+□ GameObject "EnemyManager" creado
+  ✓ Clic derecho en jerarquía → Create Empty
+  ✓ Renombrado a "EnemyManager"
+
+□ Script EnemyManager agregado
+  ✓ Add Component → Scripts → Enemy → EnemyManager
+
+□ Campos del Inspector configurados:
+  ✓ Obstacle Prefab: [Prefab EnemyObstacle asignado]
+  ✓ Num Obstacles: 3 (o la cantidad deseada)
+  ✓ Spawn Height Offset: 0.5
+  ✓ Min Spawn Distance: 4
+
+□ Puntos de spawn creados
+  ✓ Create Empty → "SpawnAreaMin"
+    - Position: esquina mínima del área (ej: -30, 0.5, -30)
+  ✓ Create Empty → "SpawnAreaMax"
+    - Position: esquina máxima del área (ej: 30, 0.5, 30)
+
+□ SpawnAreaMin/Max asignados en EnemyManager
+  ✓ Drag SpawnAreaMin al campo "Spawn Area Min"
+  ✓ Drag SpawnAreaMax al campo "Spawn Area Max"
+
+□ EnemyManager verificado en la escena
+  ✓ Nombre: "EnemyManager"
+  ✓ Componente: EnemyManager script
+  ✓ Posición: (0, 0, 0) es suficiente
+
+
+FASE 3: CONECTAR CON GAMEMANAGER
+================================
+
+□ GameManager encontrado en la escena
+  ✓ Selecciona "GameManager" en la jerarquía
+  ✓ O Find en Search: "GameManager"
+
+□ Campo "Enemy Manager" visible
+  ✓ En el Inspector baja hasta encontrar section "Enemies"
+  ✓ Campo "m_EnemyManager" visible (debería estar vacío)
+
+□ EnemyManager asignado
+  ✓ Clic en el círculo al lado del campo m_EnemyManager
+  ✓ Search "EnemyManager" o arrastra el GameObject
+
+□ Verificación visual
+  ✓ El campo "m_EnemyManager" muestra "EnemyManager (Script)"
+  ✓ No hay advertencias en el Inspector
+
+
+FASE 4: PRUEBA INICIAL
+======================
+
+□ Guarda la escena
+  ✓ Ctrl+S (Windows/Linux) o Cmd+S (Mac)
+
+□ Presiona Play en Unity
+  ✓ Verde en la esquina arriba a la izquierda
+
+□ Selecciona tanques en el menú
+  ✓ Al menos 2 tanques
+
+□ Presiona "Start" para comenzar el juego
+  ✓ Comienza ROUND 1
+
+□ Observa si aparecen enemigos
+  ✓ Busca en el mapa objetos que se mueven
+  ✓ Deberían estar en el área definida por SpawnAreaMin/Max
+
+□ Verifica el comportamiento
+  ✓ Se mueven aleatoriamente ✓
+  ✓ Cambian dirección periódicamente ✓
+  ✓ No se salen del mapa ✓
+  ✓ Los tanques pueden chocar con ellos ✓
+
+□ Si todo funciona, presiona Stop
+  ✓ Rojo cuando terminas
+
+
+FASE 5: AJUSTES FINALES
+======================
+
+□ Cantidad de enemigos
+  ✓ En EnemyManager: m_NumObstacles
+  ✓ Prueba valores: 1, 2, 3, 4
+  ✓ Recomendado: 2-3
+
+□ Velocidad de enemigos
+  ✓ En prefab EnemyObstacle: m_Speed
+  ✓ Rango típico: 4-10
+  ✓ 6 es valor neutral
+
+□ Frecuencia de cambio de dirección
+  ✓ En prefab: m_DirectionChangeInterval
+  ✓ Rango típico: 1.5-5 segundos
+  ✓ 3 es valor neutral
+
+□ Rango de giro
+  ✓ En prefab: m_TurnRange
+  ✓ Rango típico: 20-90 grados
+  ✓ 45 es valor neutral
+
+□ Tamaño del área de spawn
+  ✓ Verifica SpawnAreaMin y SpawnAreaMax
+  ✓ Deben cubrir la zona de batalla
+  ✓ No deben estar fuera del mapa
+
+□ Distancia mínima entre enemigos
+  ✓ En EnemyManager: m_MinSpawnDistance
+  ✓ Típico: 3-5 unidades
+  ✓ Evita que spawnen superpuestos
+
+
+FASE 6: VALIDACIÓN
+==================
+
+□ Compila sin errores
+  ✓ No hay mensajes rojos en la consola
+  ✓ Error list está vacío
+
+□ El juego funciona normalmente
+  ✓ Tanques se controlan bien
+  ✓ Cámara funciona correctamente
+  ✓ HUD visible
+
+□ Enemigos aparecen cada ronda
+  ✓ Ronda 1: ✓ Aparecen
+  ✓ Ronda 2: ✓ Aparecen (nuevos)
+  ✓ Ronda 3: ✓ Aparecen (nuevos)
+
+□ Enemigos desaparecen al ganar
+  ✓ Cuando termina la ronda: se destruyen
+  ✓ Cuando empieza nueva ronda: aparecen nuevos
+
+□ Pausar funciona
+  ✓ Presiona Pause durante batalla
+  ✓ Enemigos se congelan ✓
+  ✓ Tanques se congelan ✓
+  ✓ Presiona Resume
+  ✓ Enemigos continúan ✓
+
+□ Colisiones funcionan
+  ✓ Un tanque choca con enemigo
+  ✓ Rebota físicamente ✓
+  ✓ Enemigo también rebota ✓
+
+
+FASE 7: OPTIMIZACIÓN (OPCIONAL)
+===============================
+
+□ Rendimiento verificado
+  ✓ FPS estable (60 típico)
+  ✓ No hay caídas de FPS
+
+□ Memoria verificada
+  ✓ No hay memory leaks
+  ✓ Profiler muestra uso normal
+
+□ Sonidos (si aplica)
+  ✓ Sin ruidos extraños
+  ✓ Sin sonidos no deseados
+
+□ Apariencia visual
+  ✓ Enemigos son visibles
+  ✓ Contrastan con entorno
+  ✓ No oscurrecen demasiado
+
+
+FASE 8: DOCUMENTACIÓN
+====================
+
+□ Notas guardadas
+  ✓ Valores finales documentados
+  ✓ Configuración especial anotada
+
+□ Archivos de referencia disponibles
+  ✓ QUICK_SETUP_GUIDE.txt leído
+  ✓ README_ENEMIES.txt leído
+  ✓ Documentation_Enemies.txt guardado
+
+□ Sistema probado
+  ✓ Juego completo jugado
+  ✓ Múltiples rondas
+  ✓ Victoria probada
+
+
+PROBLEMAS COMUNES Y SOLUCIONES:
+===============================
+
+PROBLEMA: "Enemigos no aparecen"
+□ Verificar: EnemyManager asignado en GameManager
+□ Verificar: Prefab válido en EnemyManager
+□ Verificar: Área de spawn dentro del mapa
+□ Verificar: Num Obstacles > 0
+
+PROBLEMA: "Enemigos caen al vacío"
+□ Solución: Activar "Is Kinematic" en Rigidbody
+□ Solución: Agregar colisión en el piso
+□ Solución: Reducir Spawn Height Offset
+
+PROBLEMA: "Enemigos muy rápidos/lentos"
+□ Solución: Ajustar m_Speed en prefab
+□ Solución: Valores típicos: 4-10
+
+PROBLEMA: "Enemigos no colisionan con tanques"
+□ Solución: Verificar "Is Trigger" activado
+□ Solución: Verificar Layer Mask
+
+PROBLEMA: "Error de referencia nula"
+□ Solución: Asignar todos los campos en Inspector
+□ Solución: No usar prefabs vacíos
+
+
+CHECKLIST FINAL ANTES DE RELEASE:
+=================================
+
+□ Sistema completo funcionando
+□ Enemigos aparecen y desaparecen correctamente
+□ Pausa funciona perfectamente
+□ FPS estable
+□ Colisiones realistas
+□ Sin errores en consola
+□ Documentación revisada
+□ Valores finales documentados
+□ Prueba de 5 rondas completadas
+□ Victoria probada
+□ Rendimiento verificado
+
+
+✅ ¡LISTO PARA USAR!
+====================
+
+Si todos los checkboxes están marcados, ¡tu sistema está 100% funcional!
+
+Puedes ahora:
+1. Experimentar con más configuraciones
+2. Agregar nuevos tipos de enemigos
+3. Implementar daño
+4. Agregar efectos visuales
+5. Crear variantes de dificultad
+
+¡Que disfrutes tu juego! 🎮

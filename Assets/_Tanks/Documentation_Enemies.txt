@@ -1,0 +1,99 @@
+SISTEMA DE ENEMIGOS OBSTÁCULO - GUÍA DE IMPLEMENTACIÓN
+======================================================
+
+Este sistema permite agregar enemigos móviles que obstaculizan a los tanques durante la batalla.
+
+COMPONENTES CREADOS:
+====================
+
+1. EnemyObstacle.cs
+   - Script que controla el comportamiento de un enemigo obstáculo individual
+   - Los enemigos se mueven aleatoriamente en el campo de batalla
+   - Cambian de dirección cada cierto tiempo configurableperiodo
+   - Detectan colisiones con límites y otros obstáculos
+
+2. EnemyManager.cs
+   - Gestor que controla el spawning y despawning de enemigos
+   - Permite controlar cuántos enemigos aparecen por ronda
+   - Pausa/Reanuda enemigos cuando es necesario
+   - Define el área donde pueden aparecer los enemigos
+
+PASOS PARA CONFIGURAR EN UNITY:
+===============================
+
+PASO 1: Crear el Prefab del Obstáculo
+-------------------------------------
+1. En la escena, crea un GameObject nuevo llamado "EnemyObstacle"
+2. Agrega un Rigidbody (Physics → Rigidbody)
+   - Congelá la rotación en X, Y, Z
+   - Desactiva la gravedad
+   - Usa cinemático: deshabilita collider
+3. Agrega un Collider (Box Collider o Sphere Collider)
+4. Agrega el script EnemyObstacle al GameObject
+5. Configura los valores en el Inspector:
+   - Speed: 5-8
+   - Direction Change Interval: 2-4 segundos
+   - Turn Range: 30-60 grados
+6. Agrega un modelo visual (cube, esfera, etc.) como hijo
+   - Cambia el color para diferenciarlo de los tanques (ej: naranja)
+7. Guarda como prefab en Assets/_Tanks/Prefabs/Enemies/
+
+PASO 2: Configurar el GameManager
+---------------------------------
+1. En la escena, encuentra el GameObject del GameManager
+2. En el Inspector, busca el campo "Enemy Manager"
+3. Haz clic en el botón de asignar (círculo) al lado del campo
+4. Busca o crea un GameObject con el script EnemyManager en la escena
+
+PASO 3: Configurar el EnemyManager
+----------------------------------
+1. Crea un GameObject en la escena llamado "EnemyManager"
+2. Agrega el script EnemyManager
+3. En el Inspector, configura:
+   - Obstacle Prefab: Arrastra el prefab que creaste
+   - Num Obstacles: 2-4 (cantidad de enemigos por ronda)
+   - Spawn Area Min: Arrastra un punto vacío que represente la esquina mínima del área
+   - Spawn Area Max: Arrastra un punto vacío que represente la esquina máxima del área
+   - Spawn Height Offset: 0.5
+   - Min Spawn Distance: 3-5 (distancia mínima entre obstáculos)
+
+PASO 4: Definir el Área de Spawn
+--------------------------------
+1. Crea dos GameObjects vacíos para marcar los límites del área
+2. Colócalos en las esquinas opuestas donde quieres que aparezcan los enemigos
+3. Asignalos en el EnemyManager (Spawn Area Min y Max)
+
+CARACTERÍSTICAS:
+================
+
+✓ Los obstáculos se mueven de forma autónoma
+✓ Cambian dirección aleatoriamente para más realismo
+✓ Se pausan cuando el juego se pausa (automáticamente con Time.timeScale)
+✓ Se generan al inicio de cada ronda
+✓ Se destruyen al final de cada ronda
+✓ No disparan, solo obstaculizan físicamente
+✓ Se integran perfectamente con el sistema existente
+
+PERSONALIZACIÓN:
+================
+
+Para cambiar el comportamiento de los enemigos:
+
+1. Velocidad: Modifica m_Speed en EnemyObstacle
+2. Frecuencia de cambio de dirección: Modifica m_DirectionChangeInterval
+3. Cantidad de enemigos: Modifica m_NumObstacles en EnemyManager
+4. Área de movimiento: Ajusta los Spawn Area Min/Max
+5. Aspecto visual: Modifica el modelo 3D o el material del prefab
+
+NOTA TÉCNICA:
+=============
+
+Los obstáculos usan cinemática para evitar que la física de Unity los afecte.
+Esto permite un movimiento más predecible mientras obstaculizan a los tanques.
+
+El sistema se integra automáticamente con:
+- El ciclo de rondas del GameManager
+- El sistema de pausa (PauseMenu)
+- La cámara (no afecta los targets de la cámara)
+
+¡Listo para usar en tu juego!

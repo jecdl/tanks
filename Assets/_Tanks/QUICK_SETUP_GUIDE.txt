@@ -1,0 +1,136 @@
+/*
+GUÍA RÁPIDA DE CONFIGURACIÓN - ENEMIGOS OBSTÁCULO
+==================================================
+
+PASO 1: CREAR EL PREFAB DEL OBSTÁCULO
+-------------------------------------
+
+En Unity Editor:
+1. Clic derecho en la carpeta Assets/_Tanks/Prefabs/Enemies
+2. Create → 3D Object → Cube (o Sphere)
+3. Renombra a "EnemyObstacle"
+4. Con el GameObject seleccionado:
+   a. Elimina el Collider original
+   b. Add Component → Physics → Rigidbody
+      - Body Type: Dynamic
+      - Constraints: Freeze Rotation X/Y/Z (todos)
+      - Gravity: Desactivado
+   c. Add Component → Collider → Box Collider
+      - Size: 1, 1, 1 (o 2, 2, 2 si quieres más grande)
+      - Trigger: SÍ (activado)
+   d. Add Component → Scripts → Enemy → EnemyObstacle
+   e. En el inspector de EnemyObstacle:
+      - Speed: 6
+      - Direction Change Interval: 3
+      - Turn Range: 45
+   f. Cambia el material/color del cubo a naranja o diferenciable
+
+5. Haz que un hijo sea más pequeño para representar un "enemigo":
+   a. Clic derecho en EnemyObstacle
+   b. Create Empty
+   c. Renombra a "VisualModel"
+   d. Agrega un Cube como hijo
+   e. Ajusta scale y posición según prefieras
+
+6. Drag & Drop el GameObject a Assets/_Tanks/Prefabs/Enemies/
+7. Elimina la instancia de la escena
+
+
+PASO 2: CREAR EL ENEMYMANAGER EN LA ESCENA
+------------------------------------------
+
+1. En la escena:
+   a. Clic derecho en la jerarquía
+   b. Create Empty → nombra "EnemyManager"
+   c. Add Component → Scripts → Enemy → EnemyManager
+
+2. Crea dos GameObjects para marcar el área de spawn:
+   a. Create Empty → nombra "SpawnAreaMin"
+      - Position: (-30, 0.5, -30) o una esquina del mapa
+   b. Create Empty → nombra "SpawnAreaMax"
+      - Position: (30, 0.5, 30) o la otra esquina del mapa
+
+3. En el Inspector del EnemyManager:
+   a. Obstacle Prefab: Arrastra el prefab EnemyObstacle
+   b. Num Obstacles: 3 (puedes cambiar después)
+   c. Spawn Area Min: Arrastra SpawnAreaMin
+   d. Spawn Area Max: Arrastra SpawnAreaMax
+   e. Spawn Height Offset: 0.5
+   f. Min Spawn Distance: 4
+
+
+PASO 3: CONECTAR CON EL GAMEMANAGER
+-----------------------------------
+
+1. En la escena, selecciona el GameObject "GameManager"
+2. En el Inspector, busca la sección "Enemies"
+3. En el campo "m_EnemyManager":
+   a. Clic en el círculo de asignación
+   b. Busca y selecciona "EnemyManager"
+   c. O arrastra directamente el GameObject del Inspector
+
+
+PASO 4: PRUEBA
+--------------
+
+1. Presiona Play
+2. Selecciona los tanques en el menú
+3. Comienza el juego
+4. ¡Verás los obstáculos moviéndose en el campo de batalla!
+
+VALORES RECOMENDADOS POR DIFICULTAD:
+====================================
+
+FÁCIL:
+  - Num Obstacles: 1
+  - Speed: 4
+  - Direction Change Interval: 5
+
+NORMAL:
+  - Num Obstacles: 2-3
+  - Speed: 6
+  - Direction Change Interval: 3
+
+DIFÍCIL:
+  - Num Obstacles: 4
+  - Speed: 8
+  - Direction Change Interval: 2
+
+PERSONALIZACIÓN:
+================
+
+Para hacer obstáculos más grandes:
+  → Cambiar Scale en el prefab
+  → Aumentar Box Collider Size
+
+Para hacer obstáculos más veloces:
+  → Aumentar m_Speed en EnemyObstacle
+
+Para que cambien dirección más frecuentemente:
+  → Reducir m_DirectionChangeInterval
+
+Para agregar daño (opcional):
+  → Add Component → ObstacleCollisionDamage al prefab
+  → Configurar m_DamageOnCollision
+
+SOLUCIÓN DE PROBLEMAS:
+=====================
+
+¿No ves los obstáculos?
+→ Verifica que el EnemyManager esté asignado en GameManager
+→ Verifica que el prefab esté asignado en EnemyManager
+→ Comprueba los límites de SpawnAreaMin/Max
+
+¿Los obstáculos no se mueven?
+→ Verifica que el Rigidbody NO esté marcado como "Kinematic"
+→ Verifica que la gravedad esté desactivada
+
+¿Los obstáculos caen al vacío?
+→ Activa "Is Kinematic" en el Rigidbody del prefab
+→ O agrega un Collider en el suelo con "Is Trigger" activado
+
+¿Se genera error de referencia nula?
+→ Asegúrate de haber asignado correctamente el EnemyManager
+→ Asegúrate de que el prefab esté asignado
+
+*/

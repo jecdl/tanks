@@ -1,0 +1,128 @@
+SISTEMA DE ENEMIGOS OBSTÁCULO - RESUMEN DE IMPLEMENTACIÓN
+========================================================
+
+ARCHIVOS CREADOS:
+================
+
+1. /Assets/_Tanks/Scripts/Enemy/EnemyObstacle.cs
+   - Controlador principal del comportamiento del obstáculo
+   - Movimiento autónomo con cambios de dirección aleatorios
+   - Detección de colisiones con límites
+
+2. /Assets/_Tanks/Scripts/Enemy/EnemyManager.cs
+   - Gestor centralizado de enemigos
+   - Controla spawning, despawning y control de obstáculos
+   - Integración automática con el GameManager
+
+3. /Assets/_Tanks/Scripts/Enemy/ObstacleCollisionDamage.cs
+   - Script opcional para aplicar daño a tanques
+   - Incluye cooldown entre daños
+
+ARCHIVOS MODIFICADOS:
+====================
+
+1. /Assets/_Tanks/Scripts/Managers/GameManager.cs
+   - Agregado: referencia al EnemyManager
+   - Agregado: spawnear obstáculos en RoundStarting()
+   - Agregado: despawnear obstáculos en RoundEnding()
+
+CARACTERÍSTICAS IMPLEMENTADAS:
+=============================
+
+✓ Sistema automático de spawning/despawning
+✓ Movimiento autónomo de los obstáculos
+✓ Integración con el sistema de pausa del juego
+✓ Configuración flexible (cantidad, velocidad, área de movimiento)
+✓ Obstáculos cambiar dirección aleatoriamente
+✓ Límites de movimiento definibles
+✓ Daño opcional a tanques en colisión
+✓ Ciclo de vida sincronizado con rondas del juego
+
+CONFIGURACIÓN EN UNITY (PASOS RÁPIDOS):
+=======================================
+
+1. Crea el prefab EnemyObstacle con:
+   - Un Rigidbody (cinemático)
+   - Un Collider
+   - El script EnemyObstacle
+   - Un modelo visual (cubo, esfera, etc.)
+
+2. En el GameManager:
+   - Asigna el EnemyManager en el campo "m_EnemyManager"
+
+3. En el EnemyManager:
+   - Asigna el prefab del obstáculo
+   - Define cantidad de obstáculos (2-4 recomendado)
+   - Configura el área de spawn
+
+4. ¡Listo! Los enemigos aparecerán automáticamente en cada ronda
+
+CÓMO FUNCIONA:
+==============
+
+RONDA INICIA:
+  ↓
+  GameManager.RoundStarting() 
+  ↓
+  EnemyManager.SpawnObstacles()
+  ↓
+  Obstáculos creados y comienzan a moverse
+
+DURANTE LA BATALLA:
+  ↓
+  EnemyObstacle se mueve aleatoriamente
+  ↓
+  Cambia dirección cada X segundos
+  ↓
+  Obstaculiza a los tanques físicamente
+
+RONDA TERMINA:
+  ↓
+  GameManager.RoundEnding()
+  ↓
+  EnemyManager.DespawnAllObstacles()
+  ↓
+  Se prepara nueva ronda
+
+PAUSA:
+  ↓
+  Time.timeScale = 0
+  ↓
+  Automáticamente todos los enemigos se pausan
+  ↓
+  Reanuda automáticamente con el juego
+
+CONFIGURACIÓN AVANZADA:
+======================
+
+En EnemyObstacle.cs:
+- m_Speed: Velocidad de movimiento (5-15)
+- m_DirectionChangeInterval: Tiempo entre cambios de dirección (1-5 segundos)
+- m_TurnRange: Rango de cambio de ángulo (10-90 grados)
+- m_CollisionRadius: Radio de colisión física
+
+En EnemyManager.cs:
+- m_NumObstacles: Cantidad de enemigos por ronda (1-10)
+- m_MinSpawnDistance: Distancia mínima entre spawns (2-5 unidades)
+- m_SpawnHeightOffset: Altura sobre el terreno (0.5 típico)
+
+NOTAS TÉCNICAS:
+==============
+
+- Los obstáculos usan Rigidbody cinemático para evitar inestabilidad física
+- El movimiento es basado en velocidad directa (no aceleración)
+- Se integra perfectamente con el sistema de pausa existente
+- No interfiere con los targets de la cámara
+- Totalmente opcional: puedes desactivar quitando la referencia del EnemyManager
+
+PRÓXIMAS MEJORAS (OPCIONAL):
+============================
+
+- Tipos de enemigos diferentes (lentos, rápidos, pesados)
+- Enemigos inteligentes que siguen a los tanques
+- Efectos visuales cuando obstáculos colisionan
+- Sonidos de movimiento y colisión
+- Enemigos que regeneran en rounds altas
+- Sistema de dificultad que aumenta enemigos por ronda
+
+¡El sistema está listo para usar!

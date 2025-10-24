@@ -1,0 +1,337 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                        ARQUITECTURA DEL SISTEMA                            ║
+║                     Enemigos Obstáculos para Tanks                         ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+DIAGRAMA GENERAL DE COMPONENTES:
+================================
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                           GAMEMANAGER                                    │
+│  (Orquesta el ciclo de rondas)                                          │
+│                                                                          │
+│  ┌──────────────────────────────────────────────────────────────────┐  │
+│  │ NEW: m_EnemyManager (EnemyManager reference)                    │  │
+│  └──────────────────────────────────────────────────────────────────┘  │
+│                                                                          │
+│  RoundStarting():                                                       │
+│    ├─ ResetAllTanks()                                                   │
+│    ├─ DisableTankControl()                                              │
+│    ├─ SetCameraTargets()                                                │
+│    ├─ m_EnemyManager.SpawnObstacles() ←── NEW                          │
+│    └─ Wait(m_StartDelay)                                                │
+│                                                                          │
+│  RoundEnding():                                                         │
+│    ├─ DisableTankControl()                                              │
+│    ├─ GetRoundWinner()                                                  │
+│    ├─ m_EnemyManager.DespawnAllObstacles() ←── NEW                     │
+│    └─ Wait(m_EndDelay)                                                  │
+└──────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│                         ENEMYMANAGER                                     │
+│  (Gestiona el ciclo de vida de los enemigos)                            │
+│                                                                          │
+│  ┌────────────────────────────────────────────────────────────────────┐ │
+│  │ Variables:                                                         │ │
+│  │  • m_ObstaclePrefab: Prefab a instanciar                          │ │
+│  │  • m_NumObstacles: Cantidad de enemigos                           │ │
+│  │  • m_SpawnAreaMin/Max: Límites del área                           │ │
+│  │  • m_ActiveObstacles: Lista de enemigos activos                   │ │
+│  │  • m_IsActive: Estado del manager                                 │ │
+│  └────────────────────────────────────────────────────────────────────┘ │
+│                                                                          │
+│  ┌────────────────────────────────────────────────────────────────────┐ │
+│  │ Métodos principales:                                              │ │
+│  │  • SpawnObstacles(): Crea N enemigos                              │ │
+│  │  • DespawnAllObstacles(): Destruye todos los enemigos             │ │
+│  │  • StopAllObstacles(): Pausa todos los enemigos                   │ │
+│  │  • ResumeAllObstacles(): Reanuda todos los enemigos               │ │
+│  │  • GetActiveObstacles(): Retorna lista de enemigos                │ │
+│  │  • AreEnemiesActive(): Verifica si están activos                  │ │
+│  └────────────────────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │ Instancia
+                                    │ (para cada enemigo)
+                                    ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│                      ENEMYOBSTACLE (Prefab)                              │
+│  (Controla comportamiento individual del enemigo)                        │
+│                                                                          │
+│  Componentes:                                                            │
+│  ├─ Transform (posición, rotación)                                      │
+│  ├─ Rigidbody (cinemático, velocidad directa)                          │
+│  │  └─ Constraints: Freeze Rotation X/Y/Z                             │
+│  ├─ BoxCollider (Is Trigger = true)                                    │
+│  ├─ EnemyObstacle (script)                                              │
+│  └─ [Modelo Visual] (hijo, para representación)                        │
+│                                                                          │
+│  Variables del Script:                                                   │
+│  ├─ m_Speed: Velocidad de movimiento                                   │
+│  ├─ m_DirectionChangeInterval: Tiempo entre cambios                    │
+│  ├─ m_TurnRange: Rango de giro random                                  │
+│  ├─ m_IsActive: ¿Está activo?                                          │
+│  ├─ m_CurrentDirection: Vector de dirección actual                     │
+│  └─ m_DirectionChangeTimer: Contador del siguiente cambio              │
+│                                                                          │
+│  Métodos:                                                                │
+│  ├─ FixedUpdate(): Movimiento y timer                                  │
+│  ├─ ChangeDirection(): Calcula nueva dirección                         │
+│  ├─ OnTriggerEnter(): Detecta colisiones                               │
+│  ├─ Stop(): Detiene el movimiento                                       │
+│  ├─ Resume(): Reanuda el movimiento                                     │
+│  └─ GetPosition(): Retorna posición actual                              │
+└──────────────────────────────────────────────────────────────────────────┘
+
+
+FLUJO DE DATOS:
+===============
+
+GameManager
+    │
+    ├─ Inicializa y controla rondas
+    │
+    └─ RoundStarting()
+            │
+            └─→ EnemyManager.SpawnObstacles()
+                    │
+                    ├─ Calcula posiciones de spawn
+                    │   └─ GetRandomSpawnPosition()
+                    │
+                    └─ Para cada enemigo:
+                            │
+                            ├─ Instantiate(prefab)
+                            │   └─ EnemyObstacle despierta
+                            │       ├─ Awake()
+                            │       ├─ OnEnable()
+                            │       └─ FixedUpdate() inicia
+                            │
+                            └─ Agregado a m_ActiveObstacles
+                                    │
+                                    └─ Comienza movimiento autónomo
+                                        ├─ FixedUpdate() cada frame
+                                        ├─ Movimiento
+                                        ├─ Detección de colisiones
+                                        └─ Cambios de dirección
+
+
+CICLO DE VIDA DE UN ENEMIGO:
+============================
+
+1. SPAWN (instancia creada):
+   ├─ Instantiate(m_ObstaclePrefab, position, rotation)
+   └─ GameObject agregado a m_ActiveObstacles
+
+2. AWAKE (inicialización):
+   ├─ Obtener Rigidbody
+   ├─ Obtener Collider
+   └─ ChangeDirection() (dirección inicial)
+
+3. ONENABLE (activación):
+   ├─ m_IsActive = true
+   └─ m_DirectionChangeTimer = m_DirectionChangeInterval
+
+4. FIXEDUPDATE (ejecución)
+   [BUCLE]:
+   ├─ Decrementar m_DirectionChangeTimer
+   │
+   ├─ IF (timer <= 0):
+   │   ├─ ChangeDirection()
+   │   └─ Reset timer
+   │
+   └─ Mover: Rigidbody.velocity = Direction * Speed
+
+5. COLLISION:
+   ├─ OnTriggerEnter(Collider)
+   │   └─ IF (Boundary/Wall): ChangeDirection()
+   └─ [Continúa FixedUpdate]
+
+6. DESPAWN (destrucción):
+   ├─ Destroy(gameObject)
+   └─ Removido de m_ActiveObstacles
+
+
+INTEGRACIÓN CON GAMEMANAGER:
+=============================
+
+GameManager.GameLoop():
+    │
+    ├─ RoundStarting()
+    │   ├─ ResetAllTanks()
+    │   ├─ DisableTankControl()
+    │   ├─ m_EnemyManager.SpawnObstacles() ←── NUEVO
+    │   └─ Wait 3 segundos
+    │
+    ├─ RoundPlaying()
+    │   ├─ EnableTankControl()
+    │   ├─ [Enemigos se mueven libremente]
+    │   └─ While (OneTankLeft() == false)
+    │       └─ Wait each frame
+    │
+    └─ RoundEnding()
+        ├─ DisableTankControl()
+        ├─ GetRoundWinner()
+        ├─ m_EnemyManager.DespawnAllObstacles() ←── NUEVO
+        └─ Wait 3 segundos
+            │
+            └─ Loop → RoundStarting() (siguiente ronda)
+
+
+INTERACCIÓN CON OTROS SISTEMAS:
+===============================
+
+Physics Engine:
+    ├─ EnemyObstacle (Rigidbody cinemático)
+    ├─ Tanque (Rigidbody normal)
+    │   └─ Colisiona → Ambos rebotan
+    └─ Mundo (Colliders)
+        └─ Colisiona → Cambia dirección
+
+Time Management:
+    ├─ Time.timeScale = 1.0 → Enemigos se mueven
+    ├─ Time.timeScale = 0.0 (Pausa) → Enemigos congelados
+    │   └─ FixedUpdate no se ejecuta
+    └─ Time.timeScale = 1.0 (Resume) → Enemigos continúan
+
+Cámara:
+    ├─ No afecta a enemigos
+    ├─ Enemigos no son targets
+    └─ Enemigos no intervienen en visualización
+
+UI:
+    └─ Enemigos no interactúan con HUD
+
+
+FLUJO DE PAUSA:
+===============
+
+Juego activo:
+    Time.timeScale = 1.0f
+    FixedUpdate corre
+    Enemigos se mueven
+
+Usuario Pause:
+    ↓
+PauseMenu.TogglePause()
+    ↓
+Time.timeScale = 0.0f ←── Afecta TODO automáticamente
+    ↓
+FixedUpdate NO corre
+    ↓
+Velocidad Rigidbody = 0 (Time.deltaTime = 0)
+    ↓
+Enemigos congelados en posición
+
+Usuario Resume:
+    ↓
+Time.timeScale = 1.0f
+    ↓
+FixedUpdate corre nuevamente
+    ↓
+Enemigos continúan desde donde se pausaron
+
+
+MODELO DE DATOS:
+================
+
+EnemyManager (único):
+    └─ m_ActiveObstacles: List<GameObject>
+            │
+            ├─ [GameObject #1]
+            │   └─ EnemyObstacle (Component)
+            │       └─ Rigidbody (Component)
+            │
+            ├─ [GameObject #2]
+            │   └─ EnemyObstacle (Component)
+            │       └─ Rigidbody (Component)
+            │
+            └─ [GameObject #N]
+                └─ EnemyObstacle (Component)
+                    └─ Rigidbody (Component)
+
+
+COMUNICACIÓN ENTRE SISTEMAS:
+=============================
+
+GameManager → EnemyManager:
+    ├─ "Spawn": m_EnemyManager.SpawnObstacles()
+    └─ "Despawn": m_EnemyManager.DespawnAllObstacles()
+
+EnemyManager → EnemyObstacle:
+    ├─ Instantiate() → Crear
+    ├─ Destroy() → Destruir
+    ├─ GetComponent<EnemyObstacle>().Stop() → Pausar
+    └─ GetComponent<EnemyObstacle>().Resume() → Reanudar
+
+EnemyObstacle → Physics:
+    ├─ Rigidbody.velocity = Direction * Speed → Mover
+    └─ OnTriggerEnter() ← Detectar colisión
+
+
+PATRONES DE DISEÑO UTILIZADOS:
+==============================
+
+1. Manager Pattern:
+   EnemyManager controla múltiples EnemyObstacles
+   
+2. Component Pattern:
+   EnemyObstacle es un componente de GameObject
+   
+3. Update Pattern:
+   FixedUpdate para física
+   
+4. Object Pooling (implícito):
+   Spawn/Despawn durante rondas
+   
+5. Observer Pattern:
+   Colisiones detectadas por Physics
+
+
+ESCALABILIDAD:
+==============
+
+Para agregar nuevas características:
+
+1. Nuevo tipo de enemigo:
+   └─ Crear FastEnemyObstacle extends EnemyObstacle
+
+2. Sistema de IA:
+   └─ Crear AIObstacle con búsqueda de tanques
+
+3. Daño:
+   └─ Agregar ObstacleCollisionDamage al prefab
+
+4. Efectos visuales:
+   └─ Agregar ParticleSystem al prefab
+
+5. Sonidos:
+   └─ Agregar AudioSource al prefab
+
+Todo sin modificar EnemyManager ni GameManager.
+
+
+SEGURIDAD Y ROBUSTEZ:
+====================
+
+✓ Null checks en spawning
+✓ Validación de prefab
+✓ Validación de área de spawn
+✓ Manejo de GameObject destruido
+✓ Sincronización con game loop
+✓ Independencia de otros sistemas
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Esta arquitectura permite:
+✓ Fácil mantenimiento
+✓ Simple expansión
+✓ Buena separación de responsabilidades
+✓ Reutilización de código
+✓ Bajo acoplamiento
+
+¡Sistema completamente diseñado y documentado!
+
+═══════════════════════════════════════════════════════════════════════════════

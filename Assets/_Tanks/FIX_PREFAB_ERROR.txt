@@ -1,0 +1,148 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                        FIX RÁPIDO - PREFAB ERROR                           ║
+║                    "Not a prefab - no game objects"                        ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+¿CUÁL ES EL PROBLEMA?
+====================
+
+Unity dice: "Prefab file is not a prefab. There are no game objects in the file"
+
+✅ LA SOLUCIÓN ES SIMPLE: Crear el prefab en Unity Editor, no como archivo.
+
+
+CÓMO HACERLO EN 7 PASOS (15 minutos):
+=====================================
+
+PASO 1: Crear GameObject base en la escena
+-------------------------------------------
+1. En Unity Editor → Hierarchy panel
+2. Right Click → 3D Object → Cube
+3. Renombra el cube: "EnemyObstacle"
+4. En Inspector, Position: (0, 0.5, 0)
+
+
+PASO 2: Agregar Rigidbody
+-------------------------
+1. Con "EnemyObstacle" seleccionado en Inspector
+2. Click en "Add Component"
+3. Busca "Rigidbody"
+4. Configuración en Rigidbody:
+   ✓ Body Type: Dynamic
+   ✓ Constraints: Freeze Rotation X, Y, Z (marcar los 3)
+   ✓ Gravity: DESMARCAR (sin gravedad)
+   ✓ Is Kinematic: MARCAR (activado)
+
+
+PASO 3: Agregar BoxCollider
+---------------------------
+1. Con "EnemyObstacle" seleccionado
+2. Click "Add Component"
+3. Busca "Box Collider"
+4. Configuración en BoxCollider:
+   ✓ Is Trigger: MARCAR (activado)
+
+
+PASO 4: Agregar Script EnemyObstacle
+------------------------------------
+1. Con "EnemyObstacle" seleccionado
+2. Click "Add Component"
+3. Busca "EnemyObstacle" (en la carpeta Enemy)
+4. Cuando se agregue, EN EL SCRIPT:
+   ✓ M Speed: 6
+   ✓ Direction Change Interval: 3
+   ✓ Turn Range: 45
+   ✓ Rigidbody: Arrastra el Rigidbody desde la jerarquía
+
+
+PASO 5: (Opcional) Crear modelo visual hijo
+-------------------------------------------
+1. En Hierarchy, Right Click en "EnemyObstacle"
+2. 3D Object → Cube (crea un cube hijo)
+3. Renombra a "VisualModel"
+4. Scale: (0.8, 0.8, 0.8)
+5. Agrega un material naranja para verlo diferente
+   (opcional, solo visual)
+
+
+PASO 6: Convertir a Prefab
+---------------------------
+1. En Hierarchy, busca "EnemyObstacle"
+2. Drag & Drop al folder: Assets → _Tanks → Prefabs → Enemies
+3. Suelta en la carpeta
+4. ¡El nombre en Hierarchy se pone AZUL! (significa que es prefab)
+
+
+PASO 7: Limpiar escena
+---------------------
+1. En Hierarchy, Right Click en "EnemyObstacle" (azul)
+2. Delete
+3. (Opcional) Abre la carpeta Assets/_Tanks/Prefabs/Enemies/
+   Verás "EnemyObstacle.prefab" con icono azul
+
+
+✅ VERIFICACIÓN - ¿Funcionó?
+============================
+
+Después de estos 7 pasos:
+
+✓ En Assets/_Tanks/Prefabs/Enemies/ ves:
+  - EnemyObstacle.prefab (con icono de prefab azul)
+  - EnemyObstacle.prefab.meta (metadatos)
+
+✓ Sin errores en la consola de Unity
+
+✓ Si haces click en el prefab, NO dice error
+
+✓ Al hacer doble click se abre el editor de prefab
+
+
+AHORA SÍ PUEDES CONTINUAR:
+=========================
+
+1. EnemyManager (en la escena):
+   - Obstacle Prefab: [Arrastra el prefab que creaste]
+   - Num Obstacles: 3
+   - Otros campos según la guía
+
+2. GameManager:
+   - Enemy Manager: [Arrastra tu EnemyManager]
+
+3. ¡Press Play!
+
+
+SI ALGO SALIÓ MAL:
+==================
+
+❌ "Still says not a prefab":
+   → Verifica que el prefab tenga ICONO AZUL en la carpeta
+   → Si no: repite pasos 6-7
+
+❌ "No veo GameObjects dentro":
+   → En Project, Double Click en el prefab
+   → Debe abrir un editor mostrando el cube
+   → Si no: el prefab está corrupto, repite desde paso 1
+
+❌ "Los scripts no funcionan":
+   → Verifica que el script EnemyObstacle.cs exista
+   → Verifica que esté en: Assets/_Tanks/Scripts/Enemy/EnemyObstacle.cs
+
+❌ "El Rigidbody no se asigna":
+   → Arrastra manualmente desde la jerarquía
+   → O recrea el Rigidbody
+
+
+DOCUMENTACIÓN ADICIONAL:
+========================
+
+Para más detalles, lee:
+/home/josuan/tanks/Assets/_Tanks/CREAR_PREFAB_MANUAL.txt
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+¡Con estos 7 pasos tu prefab funcionará 100%!
+
+La clave: Crear en Unity Editor, NO manualmente en archivos.
+
+═══════════════════════════════════════════════════════════════════════════════

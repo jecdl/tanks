@@ -1,0 +1,197 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                         CREAR PREFAB CORRECTO EN UNITY                      ║
+║                            (La forma correcta)                               ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+⚠️ PROBLEMA ANTERIOR:
+====================
+
+El prefab que creé no tenía GameObjects dentro.
+Unity dice: "Prefab file is not a prefab"
+
+✅ SOLUCIÓN: Crear en Unity Editor (Forma correcta)
+
+
+PASO A PASO EN UNITY:
+====================
+
+1️⃣ CREAR GAMEOBJECT BASE:
+------------------------
+En la escena:
+  a) Clic derecho en Hierarchy
+  b) 3D Object → Cube
+  c) Renombra a "EnemyObstacle"
+  d) Con el cube seleccionado en Inspector:
+     - Position: (0, 0.5, 0)
+     - Scale: (1, 1, 1)
+
+2️⃣ AGREGAR RIGIDBODY:
+--------------------
+En el Inspector del Cube:
+  a) Add Component → Physics → Rigidbody
+  b) En Rigidbody:
+     - Body Type: Dynamic
+     - Constraints: Marcar Freeze Rotation X, Y, Z
+     - Gravity: DESMARCAR (sin gravedad)
+     - Is Kinematic: MARCAR (cinemático)
+
+3️⃣ AGREGAR COLLIDER:
+-------------------
+En el Inspector:
+  a) Add Component → Physics → Box Collider
+  b) En Box Collider:
+     - Size: (1, 1, 1)
+     - Is Trigger: MARCAR (activado)
+
+4️⃣ AGREGAR SCRIPT ENEMYOBSTACLE:
+-------------------------------
+En el Inspector:
+  a) Add Component → Scripts → Enemy → EnemyObstacle
+  b) Se llenan automáticamente algunos campos
+  c) En EnemyObstacle Inspector:
+     - Speed: 6
+     - Direction Change Interval: 3
+     - Turn Range: 45
+     - Collision Radius: 2
+     - Rigidbody: (arrastra el Rigidbody del mismo GameObject)
+
+5️⃣ CREAR MODELO VISUAL (opcional pero recomendado):
+--------------------------------------------------
+En Hierarchy:
+  a) Clic derecho en EnemyObstacle
+  b) Create Empty → nombra "VisualModel"
+  c) Con VisualModel seleccionado:
+     - 3D Object → Cube como hijo
+     - Ajusta tamaño a (0.8, 0.8, 0.8)
+     - Posición (0, 0, 0)
+
+d) Color del Cube (para verlo diferente):
+     - Selecciona el Cube hijo
+     - En Inspector → Material
+     - Elige un color naranja o diferenciable
+
+6️⃣ CREAR EL PREFAB:
+------------------
+En Hierarchy:
+  a) Selecciona el GameObject "EnemyObstacle"
+  b) Drag & Drop a: Assets/_Tanks/Prefabs/Enemies/
+  c) Aparecerá: EnemyObstacle.prefab
+  d) El nombre en Hierarchy se pone AZUL (ya es prefab)
+
+7️⃣ ELIMINAR INSTANCIA:
+---------------------
+En Hierarchy:
+  a) Clic derecho en EnemyObstacle (azul)
+  b) Delete
+  (Quedá solo el prefab en la carpeta)
+
+✅ ¡PREFAB CREADO CORRECTAMENTE!
+
+
+VERIFICAR QUE FUNCIONÓ:
+======================
+
+En Assets/_Tanks/Prefabs/Enemies/:
+  ✓ Ves "EnemyObstacle.prefab" (icono de prefab)
+  ✓ Ves "EnemyObstacle.prefab.meta" (metadatos)
+  ✓ El archivo tiene el icono azul de prefab
+  ✓ Al dar doble clic se abre en el editor
+
+✓ NO ves:
+  ✗ Errores en la consola
+  ✗ Mensaje de "not a prefab"
+
+
+ALTERNATIVA SI QUIERES USAR EL PREFAB YA CREADO:
+================================================
+
+Si prefieres usar el que creé:
+
+1. En Unity Editor:
+   a) Click derecho en Assets/_Tanks/Prefabs/Enemies/
+   b) Show in Explorer (o Finder en Mac)
+
+2. REEMPLAZAR EnemyObstacle.prefab:
+   a) Espera a que Unity abra la carpeta
+   b) Borra EnemyObstacle.prefab (deja .meta)
+   c) Copia un prefab válido de Tank o PowerUp
+   d) Renómbralo "EnemyObstacle.prefab"
+   e) En Unity, espera que compile
+   f) Edita el prefab según instrucciones arriba
+
+
+SI TODAVÍA NO FUNCIONA:
+======================
+
+Plan B - Crear desde cero sin el prefab:
+
+1. En Scene, crea Cube con todos los componentes
+2. NO lo guardes como prefab
+3. En GameManager, en lugar de instanciar prefab:
+   a) Crea enemigos directamente con Instantiate
+   b) Referencia el script en lugar del prefab
+
+O:
+
+1. Toma un Tank prefab existente
+2. Cópialo y renómbralo "EnemyObstacle"
+3. Quita TankHealth, TankShooting, TankMovement
+4. Mantén: Transform, Rigidbody, Collider
+5. Agrega: EnemyObstacle.cs
+
+✓ Esto garantiza que sea un prefab válido
+
+
+RESUMEN - LO IMPORTANTE:
+=======================
+
+❌ NO hacer:
+  • Crear archivos de prefab manualmente
+  • Editar YAML manualmente
+  • Confiar en que los metadatos sean suficientes
+
+✅ SI hacer:
+  • Crear GameObject en escena
+  • Agregar componentes en Inspector
+  • Drag & Drop a la carpeta de Prefabs
+  • Dejar que Unity cree el prefab correctamente
+
+
+DESPUÉS DE CREAR EL PREFAB:
+==========================
+
+1. Asigna en EnemyManager:
+   - Obstacle Prefab: [Drag el prefab]
+
+2. Configura en EnemyManager:
+   - Num Obstacles: 3
+   - Spawn Area Min/Max: Tus límites
+
+3. Asigna en GameManager:
+   - Enemy Manager: [Tu EnemyManager]
+
+4. ¡Press Play!
+
+
+SOLUCIÓN RÁPIDA (2 MINUTOS):
+============================
+
+Si necesitas hacerlo AHORA mismo:
+
+1. Unity Editor → en Assets/_Tanks/Prefabs/Enemies/
+2. Right click → Create → Cube (crea prefab de cube)
+3. Drag a la escena, configura como se dice arriba
+4. Renombra a "EnemyObstacle"
+5. Drag back a la carpeta (hace prefab)
+6. Delete de escena
+7. ¡LISTO!
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+La mejor forma es SIEMPRE crear en Unity Editor.
+Los archivos prefab creados manualmente casi nunca funcionan.
+
+Sigue estos pasos y funcionará 100%.
+
+═══════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,448 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                    EJEMPLOS DE PERSONALIZACIÓN                             ║
+║                  Cómo Expandir el Sistema de Enemigos                      ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+EJEMPLO 1: ENEMIGOS MÁS LENTOS Y GRANDES
+=========================================
+
+Crea un enemigo "Heavy Obstacle":
+
+En el prefab EnemyObstacle:
+1. Aumenta el Scale a (2, 2, 2)
+2. En el script EnemyObstacle:
+   - m_Speed = 3 (más lento)
+   - m_DirectionChangeInterval = 5 (menos cambios)
+   - m_TurnRange = 20 (giros pequeños)
+
+Resultado: Un enemigo lento pero grande que ocupa más espacio
+
+
+EJEMPLO 2: ENEMIGOS RÁPIDOS Y PEQUEÑOS
+======================================
+
+Crea un enemigo "Fast Obstacle":
+
+En el prefab:
+1. Reduce Scale a (0.5, 0.5, 0.5)
+2. En EnemyObstacle:
+   - m_Speed = 10 (muy rápido)
+   - m_DirectionChangeInterval = 1.5 (cambia frecuentemente)
+   - m_TurnRange = 90 (giros erráticos)
+
+Resultado: Un enemigo pequeño y rápido que es difícil de esquivar
+
+
+EJEMPLO 3: AUMENTAR DIFICULTAD POR RONDA
+========================================
+
+Modifica EnemyManager.cs:
+
+```csharp
+private int m_CurrentRound = 0;
+
+public void SpawnObstacles()
+{
+    // Aumentar dificultad cada ronda
+    int enemyCount = m_NumObstacles + (m_CurrentRound / 2);
+    enemyCount = Mathf.Min(enemyCount, 10); // Máximo 10
+    
+    // Spawnear con la nueva cantidad
+    for (int i = 0; i < enemyCount; i++)
+    {
+        // ... resto del código
+    }
+    
+    m_CurrentRound++;
+}
+```
+
+Resultado: Más enemigos conforme avanza el juego
+
+
+EJEMPLO 4: ENEMIGOS CON COLORES DIFERENTES
+===========================================
+
+Crea variantes visuales:
+
+```csharp
+// En EnemyManager.cs
+public enum ObstacleType
+{
+    Normal,
+    Heavy,
+    Fast
+}
+
+public void SpawnObstacles()
+{
+    for (int i = 0; i < m_NumObstacles; i++)
+    {
+        ObstacleType type = (ObstacleType)(Random.Range(0, 3));
+        
+        GameObject obstacle = Instantiate(m_ObstaclePrefab, spawnPosition, Quaternion.identity);
+        
+        // Cambiar color según tipo
+        switch (type)
+        {
+            case ObstacleType.Normal:
+                SetObstacleColor(obstacle, Color.gray);
+                break;
+            case ObstacleType.Heavy:
+                SetObstacleColor(obstacle, Color.red);
+                break;
+            case ObstacleType.Fast:
+                SetObstacleColor(obstacle, Color.yellow);
+                break;
+        }
+        
+        m_ActiveObstacles.Add(obstacle);
+    }
+}
+
+private void SetObstacleColor(GameObject obstacle, Color color)
+{
+    MeshRenderer renderer = obstacle.GetComponentInChildren<MeshRenderer>();
+    if (renderer != null)
+        renderer.material.color = color;
+}
+```
+
+
+EJEMPLO 5: ENEMIGOS QUE SIGUEN A LOS TANQUES
+=============================================
+
+Crea "SmartObstacle.cs":
+
+```csharp
+public class SmartObstacle : MonoBehaviour
+{
+    public float m_FollowDistance = 20f;
+    public float m_Speed = 5f;
+    
+    private Rigidbody m_Rigidbody;
+    private Transform m_TargetTank;
+    
+    private void Start()
+    {
+        m_Rigidbody = GetComponent<Rigidbody>();
+        FindNearestTank();
+    }
+    
+    private void FixedUpdate()
+    {
+        if (m_TargetTank == null)
+            FindNearestTank();
+        
+        if (m_TargetTank != null)
+        {
+            Vector3 direction = (m_TargetTank.position - transform.position).normalized;
+            m_Rigidbody.velocity = direction * m_Speed;
+        }
+    }
+    
+    private void FindNearestTank()
+    {
+        // Buscar el tanque más cercano
+        GameManager manager = FindObjectOfType<GameManager>();
+        // ... lógica de búsqueda
+    }
+}
+```
+
+Resultado: Enemigos que persiguen a los tanques
+
+
+EJEMPLO 6: AÑADIR SONIDOS A LOS ENEMIGOS
+========================================
+
+Agrega a EnemyObstacle.cs:
+
+```csharp
+public AudioClip m_MovementSound;
+public AudioClip m_CollisionSound;
+private AudioSource m_AudioSource;
+
+private void Awake()
+{
+    // ... código existente
+    m_AudioSource = GetComponent<AudioSource>();
+    if (m_AudioSource == null)
+        m_AudioSource = gameObject.AddComponent<AudioSource>();
+}
+
+private void OnTriggerEnter(Collider collision)
+{
+    if (m_CollisionSound != null)
+        m_AudioSource.PlayOneShot(m_CollisionSound);
+}
+
+private void FixedUpdate()
+{
+    // ... código de movimiento
+    
+    // Reproducir sonido si se está moviendo
+    if (m_Rigidbody.velocity.magnitude > 0 && !m_AudioSource.isPlaying)
+    {
+        if (m_MovementSound != null)
+            m_AudioSource.clip = m_MovementSound;
+            m_AudioSource.loop = true;
+            m_AudioSource.Play();
+    }
+}
+```
+
+
+EJEMPLO 7: EFECTOS VISUALES EN COLISIÓN
+=======================================
+
+Agrega a EnemyObstacle.cs:
+
+```csharp
+public GameObject m_CollisionEffectPrefab;
+
+private void OnTriggerEnter(Collider collision)
+{
+    // ... código existente
+    
+    if (m_CollisionEffectPrefab != null)
+    {
+        GameObject effect = Instantiate(m_CollisionEffectPrefab, 
+            transform.position, 
+            Quaternion.identity);
+        
+        Destroy(effect, 2f); // Destruir después de 2 segundos
+    }
+}
+```
+
+En el editor, asigna un prefab de partículas para que aparezca en cada colisión
+
+
+EJEMPLO 8: SISTEMA DE NIVELES DE DIFICULTAD
+==========================================
+
+Modifica GameManager.cs:
+
+```csharp
+public enum GameDifficulty
+{
+    Easy,
+    Normal,
+    Hard
+}
+
+public GameDifficulty m_Difficulty = GameDifficulty.Normal;
+
+private IEnumerator RoundStarting()
+{
+    // ... código existente
+    
+    if (m_EnemyManager != null)
+    {
+        switch (m_Difficulty)
+        {
+            case GameDifficulty.Easy:
+                m_EnemyManager.m_NumObstacles = 1;
+                break;
+            case GameDifficulty.Normal:
+                m_EnemyManager.m_NumObstacles = 2;
+                break;
+            case GameDifficulty.Hard:
+                m_EnemyManager.m_NumObstacles = 4;
+                break;
+        }
+        
+        m_EnemyManager.SpawnObstacles();
+    }
+    
+    // ... resto del código
+}
+```
+
+Resultado: Selector de dificultad que afecta los enemigos
+
+
+EJEMPLO 9: ENEMIGOS CON PATRÓN DE MOVIMIENTO
+============================================
+
+Crea "PatternObstacle.cs":
+
+```csharp
+public class PatternObstacle : MonoBehaviour
+{
+    public enum MovementPattern
+    {
+        Random,
+        Circle,
+        Square,
+        Sine
+    }
+    
+    public MovementPattern m_Pattern = MovementPattern.Random;
+    public float m_Speed = 5f;
+    
+    private Vector3 m_StartPosition;
+    private float m_Time = 0f;
+    
+    private void Start()
+    {
+        m_StartPosition = transform.position;
+    }
+    
+    private void Update()
+    {
+        m_Time += Time.deltaTime;
+        
+        switch (m_Pattern)
+        {
+            case MovementPattern.Circle:
+                MoveInCircle();
+                break;
+            case MovementPattern.Square:
+                MoveInSquare();
+                break;
+            case MovementPattern.Sine:
+                MoveInSine();
+                break;
+        }
+    }
+    
+    private void MoveInCircle()
+    {
+        float radius = 10f;
+        float x = Mathf.Cos(m_Time) * radius;
+        float z = Mathf.Sin(m_Time) * radius;
+        transform.position = m_StartPosition + new Vector3(x, 0, z);
+    }
+    
+    private void MoveInSquare()
+    {
+        // Movimiento en cuadrado
+        // ... implementación
+    }
+    
+    private void MoveInSine()
+    {
+        float x = m_Time * m_Speed;
+        float z = Mathf.Sin(m_Time * 2f) * 5f;
+        transform.position = m_StartPosition + new Vector3(x, 0, z);
+    }
+}
+```
+
+
+EJEMPLO 10: ENEMIGOS CON DAÑO VARIABLE
+=====================================
+
+En ObstacleCollisionDamage.cs:
+
+```csharp
+public enum DamageType
+{
+    Light,
+    Normal,
+    Heavy
+}
+
+public DamageType m_DamageType = DamageType.Normal;
+
+private float GetDamageAmount()
+{
+    switch (m_DamageType)
+    {
+        case DamageType.Light:
+            return 5f;
+        case DamageType.Normal:
+            return 10f;
+        case DamageType.Heavy:
+            return 20f;
+        default:
+            return 10f;
+    }
+}
+```
+
+
+EJEMPLO 11: SPAWNER AVANZADO CON ONDAS
+======================================
+
+Agrega a EnemyManager.cs:
+
+```csharp
+[System.Serializable]
+public class EnemyWave
+{
+    public int m_Count;
+    public float m_Delay;
+    public float m_Speed;
+}
+
+public EnemyWave[] m_Waves;
+
+public IEnumerator SpawnObstaclesWave()
+{
+    foreach (EnemyWave wave in m_Waves)
+    {
+        for (int i = 0; i < wave.m_Count; i++)
+        {
+            SpawnSingleObstacle(wave.m_Speed);
+            yield return new WaitForSeconds(wave.m_Delay);
+        }
+    }
+}
+```
+
+Configura en el inspector diferentes "olas" de enemigos
+
+
+EJEMPLO 12: ENEMIGOS QUE SE REGENERAN
+====================================
+
+En EnemyManager.cs:
+
+```csharp
+private int m_MaxObstacles = 5;
+private float m_RespawnDelay = 5f;
+
+private void Update()
+{
+    // Regenerar enemigos si se perdieron algunos
+    if (m_ActiveObstacles.Count < m_NumObstacles)
+    {
+        if (Time.time - m_LastRespawnTime > m_RespawnDelay)
+        {
+            Vector3 spawnPos = GetRandomSpawnPosition(...);
+            GameObject obstacle = Instantiate(m_ObstaclePrefab, spawnPos, Quaternion.identity);
+            m_ActiveObstacles.Add(obstacle);
+            m_LastRespawnTime = Time.time;
+        }
+    }
+}
+```
+
+
+CONSEJOS DE PERSONALIZACIÓN:
+============================
+
+1. Mantén la sencillez:
+   - No hagas enemigos demasiado complejos
+   - El objetivo es obstaculizar, no distraer
+
+2. Balance visual:
+   - Usa colores para diferenciar tipos
+   - No hagas que se vea demasiado caótico
+
+3. Prueba el juego:
+   - Ajusta velocidades mientras juegas
+   - Pide feedback
+
+4. Rendimiento:
+   - No más de 10-15 enemigos simultáneamente
+   - Monitorea FPS
+
+5. Audio:
+   - Usa sonidos sutiles
+   - No demasiado volumen
+
+¡Diviértete personalizando tu sistema de enemigos!
